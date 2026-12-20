@@ -1,0 +1,18 @@
+{% extends "admin/index.html" %}
+{% load shop_stats %}
+{% block extrastyle %}{{ block.super }}
+<style>
+  .shop-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 0 0 24px; }
+  .shop-stats a { display: block; padding: 14px 16px; border: 1px solid var(--hairline-color); border-radius: 8px; background: var(--darkened-bg); color: var(--body-fg); text-decoration: none; }
+  .shop-stats a:hover, .shop-stats a:focus { border-color: #3b8f3e; }
+  .shop-stats a.todo { border-color: #d9902f; }
+  .shop-stats b { display: block; font-size: 1.35rem; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .shop-stats small { color: var(--body-quiet-color); }
+</style>{% endblock %}
+{% block content %}
+{% shop_stats as stats %}
+<div class="shop-stats">
+  {% for name, value, note, link, todo in stats %}<a href="{{ link }}"{% if todo %} class="todo"{% endif %}>{{ name }}<b>{{ value }}</b><small>{{ note }}</small></a>{% endfor %}
+</div>
+{{ block.super }}
+{% endblock %}
