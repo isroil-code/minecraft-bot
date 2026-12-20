@@ -20,3 +20,6 @@ The bot and the panel (http://127.0.0.1:8000/admin/) work while that window is o
 - All bot texts, in three languages: `shop/texts.py`.
 - Tests with a pretend Telegram: `.venv\Scripts\python manage.py test`
 - On a server: set `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` in `.env` and put the panel behind HTTPS.
+
+**Render:** build `pip install -r requirements.txt`, start `python manage.py start`. It needs a paid instance with a disk mounted at `/var/data`.
+Environment: `BOT_TOKEN`, `SECRET_KEY` (Generate), `DATA_DIR=/var/data`, `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_PASSWORD`, `PYTHONUNBUFFERED=1`.

@@ -22,10 +22,13 @@ SECRET_KEY = option("SECRET_KEY")
 BOT_TOKEN = option("BOT_TOKEN")
 TELEGRAM_API = option("TELEGRAM_API", "https://api.telegram.org")
 DEBUG = option("DEBUG") == "1"
-ADMIN_HOST = option("ADMIN_HOST", "127.0.0.1")
-ADMIN_PORT = int(option("ADMIN_PORT", "8000"))
-ALLOWED_HOSTS = option("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
-CSRF_TRUSTED_ORIGINS = [o for o in option("CSRF_TRUSTED_ORIGINS").split(",") if o]
+ON_RENDER = bool(os.environ.get("RENDER"))
+SITE = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")
+ADMIN_HOST = option("ADMIN_HOST", "0.0.0.0" if ON_RENDER else "127.0.0.1")
+ADMIN_PORT = int(option("ADMIN_PORT", os.environ.get("PORT", "8000")))
+ALLOWED_HOSTS = option("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") + ([SITE] if SITE else [])
+CSRF_TRUSTED_ORIGINS = [o for o in option("CSRF_TRUSTED_ORIGINS").split(",") if o] + ([f"https://{SITE}"] if SITE else [])
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = ON_RENDER
 
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
@@ -55,7 +58,7 @@ TEMPLATES = [{
 }]
 
 DATA_DIR = Path(option("DATA_DIR", str(BASE_DIR / "data")))
-DATA_DIR.mkdir(exist_ok=True)
+DATA_DIR.mkdir(parents=True, exist_ok=True)
 DATABASES = {"default": {
     "ENGINE": "django.db.backends.sqlite3",
     "NAME": DATA_DIR / "shop.sqlite3",
@@ -73,7 +76,7 @@ USE_THOUSAND_SEPARATOR = True
 STATIC_URL = "static/"
 WHITENOISE_USE_FINDERS = True
 MEDIA_URL = "files/"
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = Path(option("MEDIA_DIR", str(DATA_DIR / "media" if ON_RENDER else BASE_DIR / "media")))
 FILE_UPLOAD_PERMISSIONS = None
 
 LOGGING = {
